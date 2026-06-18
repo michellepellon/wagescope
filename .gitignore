@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Coverage
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# Local AI assistant config
+.claude/
+
+# Prefect local state
+.prefect/
+prefect.db*
+
+# Market-analysis run outputs (date-stamped dirs like 2026-06-18_Market_Analysis/)
+/20*_Analysis/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

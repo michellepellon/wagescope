@@ -1,0 +1,37 @@
+# Sample market-analysis configuration: BCBA compensation in Houston, TX.
+# Minimal single-role / single-center config intended for end-to-end testing.
+meta:
+  version: 1
+  currency_default: USD
+
+roles:
+  - id: bcba
+    name: BCBA
+    pay_type: salary
+    search_terms:
+      - "BCBA"
+      - "Board Certified Behavior Analyst"
+
+search:
+  radius_miles: 25
+  results_per_location: 15   # small for a smoke test (production default is 200)
+  batch_size: 1
+
+regions:
+  - name: Texas
+    markets:
+      - name: Houston
+        # A payband must exist for a role at the market (or center) for it to be searched.
+        paybands:
+          bcba:
+            min: 70000
+            max: 95000
+            pay_type: salary
+            currency: USD
+        centers:
+          - code: HOU01
+            name: Houston Downtown
+            address_1: 1000 Main St
+            city: Houston
+            state: TX
+            zip_code: "77002"

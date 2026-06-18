@@ -1,0 +1,196 @@
+[build-system]
+requires        = ["hatchling>=1.27.0"]
+build-backend   = "hatchling.build"
+
+[project]
+name            = "wagescope"
+version         = "0.1.0"
+description     = "A job market intelligence platform."
+readme          = "README.md"
+requires-python = ">=3.14"
+authors         = [{name = "Michelle Pellon", email = "mgracepellon@gmail.com"}]
+keywords        = ["job-scraper", "linkedin", "indeed", "market-analysis", "compensation"]
+classifiers     = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
+]
+
+# Runtime dependencies
+dependencies = [
+    "requests>=2.32.0",
+    "beautifulsoup4>=4.13.0",
+    "pandas>=2.2.0",
+    "numpy>=1.24.0",
+    "pydantic>=2.5.0",
+    "tls-client>=1.0.0",
+    "markdownify>=1.1.0",
+    "regex>=2024.7.0",
+    "pricetag>=1.0.0",
+    "tidyname>=0.1.0",
+    "pyyaml>=6.0.0",
+    "scipy>=1.11.0",
+    "titleclean[embeddings]",
+    "prefect>=3.7.4",
+    "geonamescache>=3.0.1",
+]
+
+# PyPI metadata helpers
+[project.urls]
+Homepage    = "https://github.com/michellepellon/wagescope"
+Issues      = "https://github.com/michellepellon/wagescope/issues"
+Changelog   = "https://github.com/michellepellon/wagescope/releases"
+
+# Hatch configuration
+[tool.hatch.version]
+path = "wagescope/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["wagescope"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/wagescope", "/README.md", "/pyproject.toml"]
+
+# Code Quality and Tooling
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "F",     # pyflakes
+    "I",     # isort
+    "B",     # flake8-bugbear
+    "C4",    # flake8-comprehensions
+    "D",     # pydocstyle
+    "UP",    # pyupgrade
+    "RUF",   # Ruff-specific rules
+    "S",     # bandit security
+    "T20",   # flake8-print
+    "SIM",   # flake8-simplify
+    "PTH",   # flake8-use-pathlib
+]
+ignore = [
+    "D100",  # Missing docstring in public module
+    "D104",  # Missing docstring in public package
+    "S101",  # Use of assert
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["D", "S101"]  # Allow missing docstrings and asserts in tests
+# CLI entry point: config-summary and usage output to stdout before the logger exists
+"wagescope/market_analysis/flow.py" = ["T201"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_any_generics = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+show_error_codes = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = [
+    "tls_client.*",
+    "regex.*",
+    "markdownify.*",
+    "pricetag.*",
+    "geonamescache.*",
+]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+branch = true
+source = ["wagescope"]
+omit = [
+    "tests/*",
+    "*/tests/*",
+    "*/__pycache__/*",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 90
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if self.debug:",
+    "if settings.DEBUG",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if 0:",
+    "if __name__ == .__main__.:",
+    "class .*\\bProtocol\\):",
+    "@(abc\\.)?abstractmethod",
+]
+
+[tool.pytest.ini_options]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=wagescope",
+    "--cov-report=term-missing",
+    "--cov-report=xml",
+    "--cov-report=html",
+    "--cov-fail-under=90",
+]
+testpaths = ["tests"]
+minversion = "8.0"
+markers = [
+    "integration: marks tests as integration tests (deselect with '-m not integration')",
+    "slow: marks tests as slow (deselect with '-m not slow')",
+]
+
+# Release Automation
+[tool.bumpver]
+current_version  = "0.1.0"
+version_pattern  = "MAJOR.MINOR.PATCH"
+commit           = true     # create "chore: bump version" commit
+tag              = true     # create "v0.1.0" Git tag
+
+# Security Tools
+[tool.bandit]
+skips = ["B101", "B601"]
+
+[tool.bandit.assert_used]
+skips = ["*_test.py", "*/test_*.py"]
+
+# Constrain transitive deps. fastapi 0.137 added a route-version cache that
+# accesses `self.routes`, which prefect 3.7.4's PrefectRouter lacks — it breaks
+# the Prefect server (every endpoint 500s). Pin below it until prefect supports it.
+[tool.uv]
+constraint-dependencies = ["fastapi<0.137"]
+
+[tool.uv.sources]
+titleclean = { git = "https://github.com/michellepellon/titleclean.git" }
+
+# Development tooling (uv-native; installed by default on `uv sync`)
+[dependency-groups]
+dev = [
+    "ruff>=0.12.5",
+    "mypy>=1.17.1",
+    "pytest>=8.4.1",
+    "pytest-cov>=6.2.1",
+    "bandit>=1.7.0",
+    "safety>=3.0.0",
+    "pandas-stubs>=3.0.3.260530",
+    "types-pyyaml>=6.0.12.20260518",
+    "scipy-stubs>=1.17.1.5",
+]
