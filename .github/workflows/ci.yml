@@ -31,7 +31,10 @@ jobs:
       - name: Mypy (strict)
         run: uv run mypy wagescope
 
-      # Enable once a tests/ suite exists (the 90% coverage gate is already
-      # configured in pyproject.toml and would fail with no tests collected):
-      # - name: Pytest
-      #   run: uv run pytest
+      - name: Ruff lint (tests)
+        run: uv run ruff check tests
+
+      # Skip `slow` tests (they download titleclean embeddings); the coverage
+      # floor is enforced via pyproject addopts.
+      - name: Pytest
+        run: uv run pytest -m "not slow"
